@@ -4,129 +4,136 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Peta Batas Kecamatan DKI Jakarta</title>
 
 <link rel="stylesheet"
-href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* {box-sizing:border-box}
 
 body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f1f5f9;
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f1f5f9;
 }
 
 header {
-    background: #123b65;
-    color: white;
-    padding: 17px 20px;
+    background:#123b65;
+    color:white;
+    padding:18px;
 }
 
-header h2 {
-    margin: 0 0 6px;
-}
-
-header p {
-    margin: 0;
-    font-size: 13px;
-}
-
-.container {
-    padding: 15px;
-}
+header h2 {margin:0 0 7px}
+header p {margin:0;font-size:13px}
 
 .toolbar {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    padding:12px;
+    background:white;
 }
 
-select, button, input {
-    padding: 10px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    background: white;
+select,input,button {
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:5px;
 }
 
 button {
-    background: #123b65;
-    color: white;
-    cursor: pointer;
+    background:#123b65;
+    color:white;
+    cursor:pointer;
 }
 
 #map {
-    width: 100%;
-    height: 75vh;
-    min-height: 450px;
-    border-radius: 10px;
-    border: 1px solid #cbd5e1;
+    height:75vh;
+    min-height:450px;
+    width:100%;
+    background:#e5e7eb;
 }
 
-.info {
-    background: white;
-    padding: 12px;
-    margin-top: 12px;
-    border-radius: 8px;
-    font-size: 13px;
+.panel {
+    background:white;
+    padding:14px;
+    margin:12px;
+    border-radius:7px;
 }
 
 .legend {
-    line-height: 22px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    font-size:12px;
 }
 
-.color {
-    display: inline-block;
-    width: 13px;
-    height: 13px;
-    margin-right: 6px;
-    border: 1px solid #555;
+.legend span {
+    display:flex;
+    align-items:center;
+    gap:5px;
 }
+
+.swatch {
+    width:15px;
+    height:15px;
+    display:inline-block;
+    border:1px solid #333;
+}
+
+#status {font-size:13px}
+.leaflet-popup-content {line-height:1.7}
 </style>
 </head>
 
 <body>
 
 <header>
-    <h2>🗺️ Peta Administrasi DKI Jakarta</h2>
-    <p>Peta Digital Batas Wilayah Kecamatan dan Kota Administrasi</p>
+    <h2>🗺️ PETA BATAS KECAMATAN DKI JAKARTA</h2>
+    <p>Peta Administrasi 5 Kota Jakarta - Data Polygon GIS</p>
 </header>
 
-<div class="container">
+<div class="toolbar">
 
-    <div class="toolbar">
+    <select id="filter">
+        <option value="all">Semua Kota Administrasi</option>
+        <option value="PUSAT">Jakarta Pusat</option>
+        <option value="UTARA">Jakarta Utara</option>
+        <option value="BARAT">Jakarta Barat</option>
+        <option value="SELATAN">Jakarta Selatan</option>
+        <option value="TIMUR">Jakarta Timur</option>
+    </select>
 
-        <select id="kota">
-            <option value="all">Semua Kota Administrasi</option>
-            <option value="31.71">Jakarta Pusat</option>
-            <option value="31.72">Jakarta Utara</option>
-            <option value="31.73">Jakarta Barat</option>
-            <option value="31.74">Jakarta Selatan</option>
-            <option value="31.75">Jakarta Timur</option>
-        </select>
+    <input id="search" placeholder="Cari kecamatan...">
 
-        <input
-            type="text"
-            id="cari"
-            placeholder="Cari nama kecamatan..."
-        >
+    <button onclick="resetMap()">Reset</button>
 
-        <button onclick="resetMap()">Reset Peta</button>
+    <button onclick="downloadGeoJSON()">
+        Download Data GeoJSON
+    </button>
 
+</div>
+
+<div id="map"></div>
+
+<div class="panel">
+
+    <b>Legenda Kota Administrasi</b>
+
+    <div class="legend">
+        <span><i class="swatch" style="background:#ef4444"></i> Jakarta Pusat</span>
+        <span><i class="swatch" style="background:#0ea5e9"></i> Jakarta Utara</span>
+        <span><i class="swatch" style="background:#22c55e"></i> Jakarta Barat</span>
+        <span><i class="swatch" style="background:#a855f7"></i> Jakarta Selatan</span>
+        <span><i class="swatch" style="background:#f59e0b"></i> Jakarta Timur</span>
     </div>
 
-    <div id="map"></div>
+    <hr>
 
-    <div class="info">
-        <b>Informasi Peta</b>
-        <p id="status">Memuat data batas kecamatan...</p>
-        <p id="jumlah">Jumlah kecamatan: -</p>
-    </div>
+    <b>Informasi Peta</b>
+    <p id="status">Menghubungkan ke server GIS Jakarta...</p>
+    <p id="count">Jumlah kecamatan: -</p>
+    <p id="city">Kota administrasi: -</p>
 
 </div>
 
@@ -135,277 +142,332 @@ button {
 <script>
 
 // =====================================
-// 1. INISIALISASI PETA
+// 1. PETA DASAR
 // =====================================
 
-const map = L.map('map').setView(
-    [-6.20, 106.82], 11
-);
+const map = L.map('map').setView([-6.2,106.82],11);
 
 L.tileLayer(
     'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap'
+        maxZoom:19,
+        attribution:'© OpenStreetMap'
     }
 ).addTo(map);
 
 
 // =====================================
-// 2. DATA KOTA ADMINISTRASI
+// 2. SUMBER DATA GIS PEMERINTAH JAKARTA
 // =====================================
 
-const kotaData = {
-    "31.71": "Jakarta Pusat",
-    "31.72": "Jakarta Utara",
-    "31.73": "Jakarta Barat",
-    "31.74": "Jakarta Selatan",
-    "31.75": "Jakarta Timur"
+const API =
+'https://gis-dpmptsp.jakarta.go.id/arcgis/rest/services/Hosted/Batas_Administrasi_Kecamatan_Jakarta/FeatureServer/0/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&f=geojson';
+
+
+// =====================================
+// 3. WARNA KOTA
+// =====================================
+
+const colors = {
+    'PUSAT':'#ef4444',
+    'UTARA':'#0ea5e9',
+    'BARAT':'#22c55e',
+    'SELATAN':'#a855f7',
+    'TIMUR':'#f59e0b'
 };
 
-const warnaKota = {
-    "31.71": "#ef4444",
-    "31.72": "#0ea5e9",
-    "31.73": "#22c55e",
-    "31.74": "#a855f7",
-    "31.75": "#f59e0b"
-};
+let allData = null;
+let polygonLayer = null;
 
 
 // =====================================
-// 3. LAYER GEOJSON
+// 4. IDENTIFIKASI KOTA
 // =====================================
 
-let batasLayer = L.geoJSON(null);
+function getCity(feature) {
 
-let semuaFitur = [];
+    const p = feature.properties || {};
+
+    const name = String(p.wadmkk || p.WADMKK || '')
+        .toUpperCase();
+
+    if(name.includes('PUSAT')) return 'PUSAT';
+    if(name.includes('UTARA')) return 'UTARA';
+    if(name.includes('BARAT')) return 'BARAT';
+    if(name.includes('SELATAN')) return 'SELATAN';
+    if(name.includes('TIMUR')) return 'TIMUR';
+
+    return null;
+}
+
+function cityName(code) {
+
+    const names = {
+        PUSAT:'Jakarta Pusat',
+        UTARA:'Jakarta Utara',
+        BARAT:'Jakarta Barat',
+        SELATAN:'Jakarta Selatan',
+        TIMUR:'Jakarta Timur'
+    };
+
+    return names[code] || 'Tidak diketahui';
+}
 
 
 // =====================================
-// 4. AMBIL DATA BATAS KECAMATAN
+// 5. MEMUAT GEOJSON
 // =====================================
 
 async function loadData() {
 
-    document.getElementById('status').innerText =
-        'Mengambil data GeoJSON kecamatan...';
-
-    const kodeKota = Object.keys(kotaData);
-
     try {
 
-        const hasil = await Promise.all(
-            kodeKota.map(async kode => {
+        document.getElementById('status').innerText =
+            'Mengunduh data batas kecamatan...';
 
-                const url =
-                    `https://wilayah-id-api.dhanypedia.com/api/v1/boundaries/districts?regency_code=${kode}&geometry=true`;
+        const response = await fetch(API);
 
-                const response = await fetch(url);
-
-                if (!response.ok) {
-                    throw new Error('Gagal mengambil data ' + kode);
-                }
-
-                const json = await response.json();
-
-                // Mendukung beberapa bentuk respons API
-                const data = json.data || json;
-
-                let features = [];
-
-                if (data.type === 'FeatureCollection') {
-                    features = data.features || [];
-                } else if (Array.isArray(data)) {
-                    features = data;
-                } else if (data.features) {
-                    features = data.features;
-                }
-
-                return features.map(feature => {
-
-                    feature.properties =
-                        feature.properties || {};
-
-                    feature.properties.kode_kota = kode;
-
-                    feature.properties.nama_kota =
-                        kotaData[kode];
-
-                    return feature;
-
-                });
-
-            })
-        );
-
-        semuaFitur = hasil.flat();
-
-        if (semuaFitur.length === 0) {
-            throw new Error('Data GeoJSON kosong.');
+        if(!response.ok) {
+            throw new Error('HTTP ' + response.status);
         }
 
-        tampilkanPeta(semuaFitur);
+        const geojson = await response.json();
+
+        if(geojson.type !== 'FeatureCollection') {
+            throw new Error('Format GeoJSON tidak valid');
+        }
+
+        if(!geojson.features || geojson.features.length === 0) {
+            throw new Error('Data polygon kosong');
+        }
+
+        // Ambil hanya lima kota administrasi Jakarta
+        geojson.features = geojson.features.filter(f =>
+            getCity(f) !== null
+        );
+
+        if(geojson.features.length === 0) {
+            throw new Error(
+                'Tidak ditemukan data lima kota Jakarta. Periksa atribut kota.'
+            );
+        }
+
+        allData = geojson;
+
+        renderMap(allData.features);
 
         document.getElementById('status').innerText =
             'Data batas kecamatan berhasil dimuat.';
 
-        document.getElementById('jumlah').innerText =
-            'Jumlah kecamatan: ' + semuaFitur.length;
-
-    } catch (error) {
+    } catch(error) {
 
         console.error(error);
 
         document.getElementById('status').innerText =
-            'Gagal memuat data: ' + error.message +
-            '. Periksa koneksi internet atau ketersediaan API.';
+            'Gagal: ' + error.message +
+            '. Periksa koneksi atau akses server GIS.';
 
     }
 }
 
 
 // =====================================
-// 5. MENAMPILKAN POLYGON BATAS
+// 6. STYLE POLYGON KECAMATAN
 // =====================================
 
-function tampilkanPeta(data) {
+function polygonStyle(feature) {
 
-    if (map.hasLayer(batasLayer)) {
-        map.removeLayer(batasLayer);
+    const city = getCity(feature);
+
+    return {
+        color:'#202020',
+        weight:1.5,
+        opacity:1,
+        fillColor:colors[city] || '#999999',
+        fillOpacity:0.42
+    };
+}
+
+
+// =====================================
+// 7. TAMPILKAN BATAS KECAMATAN
+// =====================================
+
+function renderMap(features) {
+
+    if(polygonLayer) {
+        map.removeLayer(polygonLayer);
     }
 
-    batasLayer = L.geoJSON(data, {
+    const filtered = {
+        type:'FeatureCollection',
+        features:features
+    };
 
-        style: function(feature) {
+    polygonLayer = L.geoJSON(filtered, {
 
-            const kode = feature.properties.kode_kota;
+        style:polygonStyle,
 
-            return {
-                color: '#263238',
-                weight: 1.5,
-                opacity: 1,
-                fillColor: warnaKota[kode] || '#94a3b8',
-                fillOpacity: 0.35
-            };
+        onEachFeature:function(feature,layer) {
 
-        },
+            const p = feature.properties || {};
 
-        onEachFeature: function(feature, layer) {
+            const kecamatan = p.wadmkc || p.WADMKC || 'Tidak diketahui';
+            const city = getCity(feature);
 
-            const p = feature.properties;
-
-            const namaKecamatan =
-                p.name ||
-                p.nama ||
-                p.NAMOBJ ||
-                p.district_name ||
-                'Nama tidak tersedia';
-
-            const namaKota =
-                p.nama_kota || 'DKI Jakarta';
+            const luas = Number(p.luaswh || p.LUASWH || 0);
 
             layer.bindPopup(`
-                <div style="font-family:Arial">
-                    <h3>${namaKecamatan}</h3>
-                    <b>Kota Administrasi:</b>
-                    ${namaKota}<br>
-                    <b>Kode Kecamatan:</b>
-                    ${p.code || p.bps_code || '-'}
-                </div>
+                <b>Kecamatan ${kecamatan}</b><br>
+                Kota Administrasi: ${cityName(city)}<br>
+                Kode Kecamatan: ${p.kdcpum || '-'}<br>
+                Luas wilayah: ${
+                    luas ? luas.toLocaleString('id-ID') : '-'
+                }
             `);
 
-            layer.bindTooltip(namaKecamatan, {
-                sticky: true
+            layer.bindTooltip(kecamatan,{
+                permanent:true,
+                direction:'center',
+                className:'district-label'
+            });
+
+            layer.on('mouseover',function() {
+                layer.setStyle({
+                    weight:3,
+                    fillOpacity:0.7
+                });
+            });
+
+            layer.on('mouseout',function() {
+                polygonLayer.resetStyle(layer);
             });
 
         }
 
     }).addTo(map);
 
-    if (batasLayer.getBounds().isValid()) {
-        map.fitBounds(batasLayer.getBounds());
+    if(polygonLayer.getBounds().isValid()) {
+        map.fitBounds(polygonLayer.getBounds());
     }
+
+    document.getElementById('count').innerText =
+        'Jumlah polygon kecamatan: ' + features.length;
+
+    const cities = [...new Set(
+        features.map(f => getCity(f))
+    )];
+
+    document.getElementById('city').innerText =
+        'Kota administrasi: ' + cities.length;
 
 }
 
 
 // =====================================
-// 6. FILTER KOTA ADMINISTRASI
+// 8. FILTER KOTA
 // =====================================
 
-document.getElementById('kota')
-.addEventListener('change', function() {
+document.getElementById('filter')
+.addEventListener('change',function() {
 
-    const kode = this.value;
+    if(!allData) return;
 
-    let data = semuaFitur;
+    const value = this.value;
 
-    if (kode !== 'all') {
-        data = semuaFitur.filter(feature =>
-            feature.properties.kode_kota === kode
+    let features = allData.features;
+
+    if(value !== 'all') {
+        features = features.filter(f =>
+            getCity(f) === value
         );
     }
 
-    tampilkanPeta(data);
-
-    document.getElementById('jumlah').innerText =
-        'Jumlah kecamatan: ' + data.length;
+    renderMap(features);
 
 });
 
 
 // =====================================
-// 7. PENCARIAN KECAMATAN
+// 9. PENCARIAN KECAMATAN
 // =====================================
 
-document.getElementById('cari')
-.addEventListener('input', function() {
+document.getElementById('search')
+.addEventListener('input',function() {
+
+    if(!allData) return;
 
     const keyword = this.value.toLowerCase();
+    const filter = document.getElementById('filter').value;
 
-    const hasil = semuaFitur.filter(feature => {
+    const features = allData.features.filter(f => {
 
-        const p = feature.properties;
+        const p = f.properties || {};
 
-        const nama =
-            p.name ||
-            p.nama ||
-            p.NAMOBJ ||
-            p.district_name ||
-            '';
+        const name = String(p.wadmkc || '').toLowerCase();
 
-        return nama.toLowerCase().includes(keyword);
+        const matchName = name.includes(keyword);
+
+        const matchCity =
+            filter === 'all' || getCity(f) === filter;
+
+        return matchName && matchCity;
 
     });
 
-    tampilkanPeta(hasil);
-
-    document.getElementById('jumlah').innerText =
-        'Hasil pencarian: ' + hasil.length;
+    renderMap(features);
 
 });
 
 
 // =====================================
-// 8. RESET PETA
+// 10. RESET PETA
 // =====================================
 
 function resetMap() {
 
-    document.getElementById('kota').value = 'all';
+    document.getElementById('filter').value = 'all';
+    document.getElementById('search').value = '';
 
-    document.getElementById('cari').value = '';
-
-    tampilkanPeta(semuaFitur);
-
-    document.getElementById('jumlah').innerText =
-        'Jumlah kecamatan: ' + semuaFitur.length;
+    if(allData) {
+        renderMap(allData.features);
+    }
 
 }
 
 
 // =====================================
-// 9. JALANKAN APLIKASI
+// 11. DOWNLOAD DATA GEOJSON
+// =====================================
+
+function downloadGeoJSON() {
+
+    if(!allData) {
+        alert('Data GeoJSON belum tersedia.');
+        return;
+    }
+
+    const blob = new Blob(
+        [JSON.stringify(allData,null,2)],
+        {type:'application/geo+json'}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+
+    a.href = url;
+    a.download = 'batas-kecamatan-jakarta.geojson';
+
+    a.click();
+
+    URL.revokeObjectURL(url);
+
+}
+
+
+// =====================================
+// 12. JALANKAN
 // =====================================
 
 loadData();
